@@ -24,14 +24,48 @@ export interface ChangelogVersion {
   items: ChangelogItem[];
 }
 
-export const CHANGELOG_UPDATED = "2026-11-23";
+export const CHANGELOG_UPDATED = "2026-11-30";
 export const CHANGELOG_SOURCE = "https://github.com/earendil-works/pi/releases";
 
 export const changelogVersions: ChangelogVersion[] = [
   {
+    version: "v1.7",
+    date: "2026-11-27",
+    headline: "终端重启后会话原样复活（OSC 7577），codemode 学会生图，安装遥测整体拆除（breaking）",
+    items: [
+      {
+        text: "终端会话复活：支持 Program Resume Protocol（OSC 7577）的终端（如 Rex）重启后能把当前 pi 会话原样拉回来——恢复命令按原样带上启动时的 --tools、--no-extensions、-e、--skill、--system-prompt 等限制标志，终端无法借机恢复出一个权限更大的会话；配套新增 --agent-dir <dir>（PI_CODING_AGENT_DIR 的命令行形态），按项目分 pi 配置的玩家恢复时不再丢目录",
+        chapters: [10],
+        tag: "安全",
+      },
+      {
+        text: "codemode 能生成图片了：models.generateImages() 接入 Radius 图像模型，第三参数可传 { aspectRatio, size } 控制 OpenRouter 图像模型的画幅与尺寸；Radius 的图像与分类器模型同时进入内置目录",
+        chapters: [5],
+      },
+      {
+        text: "安装遥测整体拆除：新装与更新不再上报 /api/report-install，enableInstallTelemetry 设置（SettingsManager.getEnableInstallTelemetry()/setEnableInstallTelemetry()）和 PI_TELEMETRY 环境变量一并移除——代码里引用这些 API 的扩展要清理",
+        tag: "工程",
+        breaking: true,
+      },
+      {
+        text: "GitHub Copilot 的 prompt 缓存更耐造：支持的 Claude 5.x / GPT-6 模型上改 thinking 级别不再破缓存，Claude 5.x 换工具也保缓存，Copilot Claude 模型新增 cache warming；GPT-5.3 Codex 与 MAI-Code 现在能收到会话中途的系统消息",
+        chapters: [8],
+        tag: "Provider",
+      },
+      {
+        text: "默认模型洗牌：Cloudflare 弃用 Kimi K2.6/K2.7 Code，cloudflare-workers-ai 与 cloudflare-ai-gateway 默认换成 @cf/zai-org/glm-5.3；ant-ling 默认从退役的 Ring-2.6-1T 换成 Ling-3.1-flash（thinkingFormat: \"ant-ling\" 保留为 \"deepseek\" 的废弃别名）；Qwen Token Plan Individual 用 qwen4-max 接替 qwen4-max-preview",
+        tag: "Provider",
+      },
+      {
+        text: "!! 命令不再虚占上下文：模型本来就看不到 !! 输出，之前却计入上下文估算，大输出会提前触发压缩、挤掉近期历史——现在不计了",
+        chapters: [8],
+      },
+    ],
+  },
+  {
     version: "v1.6",
     date: "2026-11-20",
-    headline: "GPT-6.2 双模型上线并成为默认，扩展 render 输出改只读（breaking），find 路径模式对齐 grep",
+    headline: "GPT-6.2 双模型上线并成为默认，扩展 render 输出改只读（breaking），find 路径模式对齐 grep；v1.6.1 通知设置一分四（breaking）、决策模型进 classify",
     items: [
       {
         text: "GPT-6.2 Astra / Sol 上线 openai / azure / openai-codex 三家，Sol 成为三家共同默认（价格不变）；两模型都拒绝 thinking off（不接受 none/minimal effort），Azure 给到 1.05M 上下文",
@@ -59,6 +93,27 @@ export const changelogVersions: ChangelogVersion[] = [
         text: "RPC / SDK 会话替换修复一批：new_session / switch_session / fork 不再重复跑扩展的 session_start 与 resources_discover；扩展 pi.events handler 抛错改为规范上报（聊天 / extension_error / Extension error），不再 console.error 糊在 TUI 上",
         chapters: [7],
         tag: "扩展",
+      },
+      {
+        text: "转录通知设置一分四：showCacheMissNotices 拆成 notices.cacheMisses / cacheWarming / compactionCosts / reasoningDrops（/settings 的 Notices 下分别开关），旧值自动迁移到四项；SettingsManager.getShowCacheMissNotices()/setShowCacheMissNotices() 删除，改用 getNotices()/setNotice()（v1.6.1）",
+        tag: "扩展",
+        breaking: true,
+      },
+      {
+        text: "决策模型进 classify()：GitHub Copilot 的 gpt-6-luna-decisions 与 Radius 决策模型可从 codemode models.classify() 调用（支持文本+图片），结果带 provider 的 responseId——OpenRouter System One 用它回填真实计费成本，取代目录估价（v1.6.1）",
+        chapters: [4],
+      },
+      {
+        text: "after_provider_response 现在对 HTTP 错误（4xx/5xx）和每次重试都触发（OpenAI / Azure / Anthropic / Google 补齐，与 Codex / Mistral / Radius / Bedrock 对齐），扩展能读到限流响应的状态码和 retry-after（v1.6.1）",
+        tag: "扩展",
+      },
+      {
+        text: "扩展对话框能表明身份：ctx.ui.select()/confirm()/input() 新增 blockedKind，支持程序状态的终端可把对话框显示为权限请求、提问或登录（OSC 7501）；进场前的项目信任提示和首次设置也补报了 blocked 状态（v1.6.1）",
+        tag: "扩展",
+      },
+      {
+        text: "超长会话加载修复：上次压缩后积累约 12 万条以上 entries 的会话，构建上下文时不再 RangeError: Maximum call stack size exceeded（v1.6.1）",
+        chapters: [9],
       },
     ],
   },
