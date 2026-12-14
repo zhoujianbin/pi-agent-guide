@@ -24,10 +24,108 @@ export interface ChangelogVersion {
   items: ChangelogItem[];
 }
 
-export const CHANGELOG_UPDATED = "2026-11-30";
+export const CHANGELOG_UPDATED = "2026-12-14";
 export const CHANGELOG_SOURCE = "https://github.com/earendil-works/pi/releases";
 
 export const changelogVersions: ChangelogVersion[] = [
+  {
+    version: "v1.10",
+    date: "2026-12-11",
+    headline: "GPT-6.3 Astra 上线，codemode 工具支持「挂等区域」异步就绪（reachesTools 变空，breaking），长会话渲染提速 7 倍",
+    items: [
+      {
+        text: "GPT-6.3 Astra 上线 openai / openai-codex 两家，照例拒绝 thinking off（不接受 none/minimal effort）",
+        chapters: [4],
+        tag: "Provider",
+      },
+      {
+        text: "codemode 的 reachesTools 不再返回任何工具：晚注册工具的扩展（在 tool_call handler 里注册）不再被脚本探知，必须改用 pi.registerPendingNamespace() 声明「区域还没到」——配套 pi.getPendingNamespaces() 可查询",
+        chapters: [5],
+        tag: "扩展",
+        breaking: true,
+      },
+      {
+        text: "「挂等区域」机制落地：codemode 脚本可以在工具注册前就调用它（任意大小写拼写），调用显示为运行中并最多等一分钟，失败时说明是区域挂了、还在连接还是根本没这个工具；正在连接的 MCP 服务器也算挂等区域——启动慢的 MCP 只卡住真正用它脚本的，不再拖累全体",
+        chapters: [5],
+      },
+      {
+        text: "长会话渲染大提速：屏幕上方未变化的行直接复用上一帧，5 万行转录一帧从 57ms 降到 8ms、内存少占约 40MB；西里尔、希腊等文字的折行跳过 Intl.Segmenter 快约 8 倍",
+        tag: "TUI",
+      },
+      {
+        text: "llama.cpp 思考级别跟着聊天模板走：模板自报 effort 级别的模型（如 Qwen3.8 的 low/medium/xhigh）在 /thinking 里给的就是这几档，选中档位还会顺手把服务端 reasoning = off 的思维打开",
+        chapters: [4],
+      },
+    ],
+  },
+  {
+    version: "v1.9",
+    date: "2026-12-09",
+    headline: "Google AI Ultra 订阅登录上线，codemode 新增 api() 自查工具、描述瘦身三分之二；v1.9.1 系统提示词自报模型名",
+    items: [
+      {
+        text: "Google AI Ultra 套餐直接登录：/login google-ai-ultra 即可用套餐月度额度跑 Gemini 4 Hydrogen / Neon / Carbon 和 Gemini 3.5 Flash-Lite",
+        chapters: [4],
+        tag: "Provider",
+      },
+      {
+        text: "codemode 学会自查 API：脚本用 api() 按任意拼写查区域与工具签名（github、mcp__github__get_me、github.get_me 都行），也能 { query } 搜索；工具清单挪进系统提示词的 codemode 一节（MCP 服务器一并列出），工具描述缩短到原来三分之一，codemode.inlineBudget 默认从 3000 改为 0",
+        chapters: [5],
+      },
+      {
+        text: "模型列表有了身份标签：/model 给 llama.cpp 模型标注 preset / models-dir / hf cache / draft for <preset>，已加载的排最前；扩展 provider 可设 label 和 rank，模糊匹配 --model 优先选 rank 低的——不会再误中某个 preset 的草稿模型",
+        chapters: [4],
+        tag: "TUI",
+      },
+      {
+        text: "系统提示词新增 model 一节，写明当前请求发给谁并跟随换模型——没有它时 Qwen4 35B A3B 约一半的 agent 回合跳过推理（v1.9.1）",
+        chapters: [8],
+      },
+      {
+        text: "Radius 会员制上线（首个权益是 Inference）；Radius 默认模型换成 deepseek-v4.1-flash，balanced 虚拟模型退役（v1.9.1）",
+        tag: "Provider",
+      },
+      {
+        text: "导出会话的用量统计对齐 /session：/export、/share、--export 的头部现在把工具结果、缓存保温、压缩和分支摘要的 token 与成本都算上，不再只算助手回复（v1.9.1）",
+        chapters: [10],
+      },
+    ],
+  },
+  {
+    version: "v1.8",
+    date: "2026-12-03",
+    headline: "MCP 支持 2026-07-28 无状态修订，Windows shell 调用方式变更（breaking），扩展可补记子代理用量",
+    items: [
+      {
+        text: "MCP 会讲 2026-07-28 无状态修订了：拒绝 initialize 的服务器自动改用新协议（工具列表变化靠 subscriptions/listen 跟随），mcp.json 里写 \"protocol\": \"2026-07-28\" 可对双协议服务器强制启用；mcp.json 还有了官方 $schema，编辑器可校验补全",
+        chapters: [5],
+      },
+      {
+        text: "Windows 上 getShellConfig() 对 Git Bash 等 bash.exe 返回 commandTransport: \"env\"：命令改从 SHELL_COMMAND_ENV_VAR 指定的环境变量传入，不再拼在 args 后面——按旧方式 spawn shell 的扩展必须改；顺带修好了 Git Bash 下超过约 8KB 的 bash 命令只执行一部分却返回 0 的老bug",
+        tag: "扩展",
+        breaking: true,
+      },
+      {
+        text: "SessionManager.open(path) 不传 sessionDir 时，/new、/fork、/clone 的新会话改存到会话 cwd 的默认目录，而不是被打开文件所在的文件夹；要保留旧行为需显式传 sessionDir，配套新增 getCustomSessionDir()（v1.8 同时修了一批「换目录继续」被误判为自定义 sessionDir 的连锁问题）",
+        chapters: [10],
+        tag: "扩展",
+        breaking: true,
+      },
+      {
+        text: "OpenRouter 图像 API 改名：chat-completions 图像接口从 openrouter-images 改叫 openrouter-chat-images，openrouter-images 现在专指 POST /images 端点（codemode 生图因此支持只在 /images 上服务的模型）；models.json 里手写过 \"api\": \"openrouter-images\" 的要改名，1.7.0 存的模型自动迁移",
+        tag: "Provider",
+        breaking: true,
+      },
+      {
+        text: "扩展可补记用量：pi.appendUsage() 让扩展把会话消息之外的模型消耗（比如子代理跑的）记进 footer 成本与会话统计",
+        tag: "扩展",
+      },
+      {
+        text: "安全更新两连：cross-spawn 升 7.1.2 修 Windows cmd.exe 批处理命令注入（GHSA-ghv9-86vm-4v8m，注意 Windows 上 mcp.json 里 \"command\": \"npx -y foo\" 这类内嵌参数的写法现在会报错，参数要挪进 args）；minimatch 升 11.0.9 修通配符慢编译与缓存膨胀，展开超 10 万的 glob 直接报错而不是挂死",
+        tag: "安全",
+      },
+    ],
+  },
   {
     version: "v1.7",
     date: "2026-11-27",
